@@ -1,0 +1,98 @@
+import java.awt.*;
+import java.awt.event.*;
+import javax.swing.*;
+
+public class VoiceCalculator {
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("Voice Controlled Calculator");
+        JTextField input = new JTextField();
+        JTextArea output = new JTextArea();
+        output.setEditable(false);
+        
+        // UI Design: Professional Look
+        output.setBackground(Color.black);
+        output.setForeground(Color.white);
+        output.setFont(new Font("Consolas", Font.PLAIN, 15));
+
+        frame.setSize(500,500);
+        frame.setLayout(null);
+        input.setBounds(50, 300, 100, 30);
+        output.setBounds(50, 50, 500, 250);
+
+        frame.add(input);
+        frame.add(output);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+
+        output.append("VoiceCalc: Type like 'add 10 and 20'\n");
+
+        input.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                String command = input.getText().toLowerCase();
+                output.append("You: " + command + "\n");
+                
+                try {
+                    String[] words = command.split(" ");
+                    int num1 = 0;
+                    int num2 = 0;
+                    int count = 0;
+
+                    for (String word : words) {
+                        if (word.matches("\\d+")) {
+                            if (count == 0) num1 = Integer.parseInt(word);
+                            else num2 = Integer.parseInt(word);
+                            count++;
+                        }
+                    }
+
+                    int result = 0;
+                    String operation = "";
+
+                    if (command.contains("add")) {
+                        result = num1 + num2;
+                        operation = "The result of addition is ";
+                    } else if (command.contains("subtract")) {
+                        result = num2 - num1; // 5 from 6 = 1 logic
+                        operation = "The result of subtraction is ";
+                    } else if (command.contains("multiply")) {
+                        result = num1 * num2;
+                        operation = "The result of multiplication is ";
+                    } else if (command.contains("divide")) {
+                        if (num1 != 0) {
+                            result = num2 / num1;
+                            operation = "The result of division is ";
+                        } else {
+                            output.append("Error: Cannot divide by zero\n");
+                            speak("Error, cannot divide by zero");
+                            return;
+                        }
+                    } else {
+                        output.append("VoiceCalc: Operation not recognized\n");
+                        speak("Sorry, I did not understand the operation");
+                        input.setText("");
+                        return;
+                    }
+
+                    output.append("VoiceCalc Result: " + result + "\n");
+                    speak(operation + result); // आवाज़ के लिए
+                    input.setText(""); // इनपुट बॉक्स खाली करने के लिए
+
+                } catch (Exception ex) {
+                    output.append("Error: Please enter numbers correctly\n");
+                }
+            }
+        });
+    }
+
+    // Windows के लिए आवाज़ वाला फंक्शन
+    public static void speak(String text) {
+        try {
+            String command = "PowerShell -Command \"Add-Type -AssemblyName System.Speech; " +
+                             "$speak = New-Object System.Speech.Synthesis.SpeechSynthesizer; " +
+                             "$speak.Speak('" + text + "')\"";
+            Runtime.getRuntime().exec(command);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}
